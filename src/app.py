@@ -51,10 +51,20 @@ def root():
 def get_activities():
     return activities
 
+# Validate student is not already signed up
+def is_student_signed_up(activity_name: str, email: str):   
+    activity = activities.get(activity_name)
+    if activity:
+        return email in activity["participants"]
+    return False                                                            
 
 @app.post("/activities/{activity_name}/signup")
 def signup_for_activity(activity_name: str, email: str):
     """Sign up a student for an activity"""
+    # Validate student is not already signed up
+    if is_student_signed_up(activity_name, email):
+        raise HTTPException(status_code=400, detail="Student is already signed up for this activity")
+
     # Validate activity exists
     if activity_name not in activities:
         raise HTTPException(status_code=404, detail="Activity not found")
